@@ -34,19 +34,14 @@ export const SOLANA_PULL_ERROR__INVALID_TARGET = 0x10; // 16
 export const SOLANA_PULL_ERROR__OVERFLOW = 0x11; // 17
 export const SOLANA_PULL_ERROR__NOT_RECEIVED = 0x12; // 18
 export const SOLANA_PULL_ERROR__INVALID_EVENT_AUTHORITY = 0x13; // 19
-export const SOLANA_PULL_ERROR__NOT_DELEGATE = 0x14; // 20
-export const SOLANA_PULL_ERROR__ALLOWANCE_EXCEEDED = 0x15; // 21
-export const SOLANA_PULL_ERROR__INSUFFICIENT_FUNDS = 0x16; // 22
-export const SOLANA_PULL_ERROR__INVALID_PROFILE = 0x17; // 23
-export const SOLANA_PULL_ERROR__STALE = 0x18; // 24
-export const SOLANA_PULL_ERROR__INVALID_DESTINATION = 0x19; // 25
-export const SOLANA_PULL_ERROR__ZERO_AMOUNT = 0x1a; // 26
+export const SOLANA_PULL_ERROR__INVALID_PROFILE = 0x14; // 20
+export const SOLANA_PULL_ERROR__STALE = 0x15; // 21
+export const SOLANA_PULL_ERROR__INVALID_DESTINATION = 0x16; // 22
+export const SOLANA_PULL_ERROR__ZERO_AMOUNT = 0x17; // 23
 
 export type SolanaPullError =
-  | typeof SOLANA_PULL_ERROR__ALLOWANCE_EXCEEDED
   | typeof SOLANA_PULL_ERROR__ALREADY_INITIALIZED
   | typeof SOLANA_PULL_ERROR__EXPIRED
-  | typeof SOLANA_PULL_ERROR__INSUFFICIENT_FUNDS
   | typeof SOLANA_PULL_ERROR__INVALID_ACCOUNT_LENGTH
   | typeof SOLANA_PULL_ERROR__INVALID_ACCOUNT_OWNER
   | typeof SOLANA_PULL_ERROR__INVALID_DESTINATION
@@ -62,7 +57,6 @@ export type SolanaPullError =
   | typeof SOLANA_PULL_ERROR__LIMIT_EXCEEDED
   | typeof SOLANA_PULL_ERROR__MALFORMED_TERMS
   | typeof SOLANA_PULL_ERROR__NOT_CLOSABLE
-  | typeof SOLANA_PULL_ERROR__NOT_DELEGATE
   | typeof SOLANA_PULL_ERROR__NOT_MUTABLE
   | typeof SOLANA_PULL_ERROR__NOT_RECEIVED
   | typeof SOLANA_PULL_ERROR__NOT_SIGNER
@@ -74,10 +68,8 @@ export type SolanaPullError =
 let solanaPullErrorMessages: Record<SolanaPullError, string> | undefined;
 if (process.env["NODE_ENV"] !== "production") {
   solanaPullErrorMessages = {
-    [SOLANA_PULL_ERROR__ALLOWANCE_EXCEEDED]: `The pull exceeds what is left of the account's approval`,
     [SOLANA_PULL_ERROR__ALREADY_INITIALIZED]: `The profile exists already`,
     [SOLANA_PULL_ERROR__EXPIRED]: `The terms' window has closed`,
-    [SOLANA_PULL_ERROR__INSUFFICIENT_FUNDS]: `The account pulled from holds less than the pull`,
     [SOLANA_PULL_ERROR__INVALID_ACCOUNT_LENGTH]: `The account data length is not the expected one`,
     [SOLANA_PULL_ERROR__INVALID_ACCOUNT_OWNER]: `Account expected to be owned by this program`,
     [SOLANA_PULL_ERROR__INVALID_DESTINATION]: `The tokens would not go to the account the terms name`,
@@ -93,7 +85,6 @@ if (process.env["NODE_ENV"] !== "production") {
     [SOLANA_PULL_ERROR__LIMIT_EXCEEDED]: `The pull exceeds what one pull may take, or what is left of the limit`,
     [SOLANA_PULL_ERROR__MALFORMED_TERMS]: `The terms bytes are not a canonical encoding`,
     [SOLANA_PULL_ERROR__NOT_CLOSABLE]: `A mandate that can still pull: only its authority closes it`,
-    [SOLANA_PULL_ERROR__NOT_DELEGATE]: `The engine is not the delegate of the account pulled from: it was never enabled, another \`Approve\` replaced it, or its approval ran out`,
     [SOLANA_PULL_ERROR__NOT_MUTABLE]: `An account this program writes directly must be writable`,
     [SOLANA_PULL_ERROR__NOT_RECEIVED]: `The authority received less than the terms require`,
     [SOLANA_PULL_ERROR__NOT_SIGNER]: `Account expected to be a signer`,

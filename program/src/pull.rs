@@ -1,7 +1,6 @@
 use crate::events::emit;
-use crate::helpers::{allowance, balance, transfer};
+use crate::helpers::{balance, transfer};
 use crate::state::{mandate, profile};
-use pinocchio::log::sol_log;
 use pinocchio::sysvars::{clock::Clock, Sysvar};
 use pinocchio::{
     account_info::AccountInfo, program_error::ProgramError, pubkey::Pubkey, ProgramResult,
@@ -82,8 +81,6 @@ impl<'a> TryFrom<(&'a [u8], &'a [AccountInfo])> for Pull<'a> {
     type Error = ProgramError;
 
     fn try_from((data, accounts): (&'a [u8], &'a [AccountInfo])) -> Result<Self, Self::Error> {
-        sol_log("Pull");
-
         let [spender, mandate, profile, from, mint, to, engine, program, _token_program, payment @ ..] =
             accounts
         else {
@@ -173,8 +170,7 @@ impl<'a> Pull<'a> {
         if spent > out.max {
             return Err(PullError::LimitExceeded.into());
         }
-        mandate.set_consumed(spent);
-        mandate.set_window(window);
+        mandate.record(window, spent);
 
         let paid = self.settle(&authority, &terms)?;
         emit(
@@ -196,15 +192,9 @@ impl<'a> Pull<'a> {
     /// least `in.min` must arrive. Returns what arrived.
     fn settle(&self, authority: &Pubkey, terms: &Terms) -> Result<u64, ProgramError> {
         let amount = self.amount;
-        // `mint` must be the mint of `from`: the terms name only the account
-        let held = balance(self.from, self.mint.key(), authority)?;
-        // Name what the token program would only refuse with its own codes
-        if allowance(self.from)? < amount {
-            return Err(PullError::AllowanceExceeded.into());
-        }
-        if held < amount {
-            return Err(PullError::InsufficientFunds.into());
-        }
+        // `mint` must be the mint of `from`: the terms name only the account.
+        // The token program refuses a missing approval or balance itself
+        balance(self.from, self.mint.key(), authority)?;
         // SAFETY: `owner` is only read, and `balance` checked it is a token program.
         let program = unsafe { self.from.owner() };
         transfer(

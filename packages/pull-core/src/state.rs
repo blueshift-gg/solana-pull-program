@@ -6,30 +6,14 @@
 use crate::constants::*;
 use pinocchio::pubkey::Pubkey;
 
-macro_rules! field {
-    ($get:ident, $set:ident, $t:ty) => {
-        #[inline(always)]
-        pub fn $get(&self) -> $t {
-            <$t>::from_le_bytes(self.$get)
-        }
-        #[inline(always)]
-        pub fn $set(&mut self, v: $t) {
-            self.$get = v.to_le_bytes();
-        }
-    };
-}
-
-macro_rules! account {
-    ($name:ident) => {
-        impl $name {
-            /// # Safety
-            /// `bytes` holds at least `size_of::<Self>()` bytes.
-            #[inline(always)]
-            pub unsafe fn from_bytes_unchecked_mut(bytes: &mut [u8]) -> &mut Self {
-                &mut *(bytes.as_mut_ptr() as *mut Self)
-            }
-        }
-    };
+/// A view of `T` over account bytes.
+///
+/// # Safety
+/// `bytes` holds at least `size_of::<T>()` bytes, and `T` is one of the
+/// layouts below: `repr(C)` with alignment 1.
+#[inline(always)]
+pub unsafe fn overlay<T>(bytes: &mut [u8]) -> &mut T {
+    &mut *(bytes.as_mut_ptr() as *mut T)
 }
 
 /// An authority's profile. Its mandates are numbered from 1 as they are
@@ -44,11 +28,19 @@ pub struct Profile {
     stale: [u8; 8],
 }
 
-account!(Profile);
-
 impl Profile {
-    field!(mandates, set_mandates, u64);
-    field!(stale, set_stale, u64);
+    pub fn mandates(&self) -> u64 {
+        u64::from_le_bytes(self.mandates)
+    }
+    pub fn set_mandates(&mut self, v: u64) {
+        self.mandates = v.to_le_bytes();
+    }
+    pub fn stale(&self) -> u64 {
+        u64::from_le_bytes(self.stale)
+    }
+    pub fn set_stale(&mut self, v: u64) {
+        self.stale = v.to_le_bytes();
+    }
 }
 
 /// A mandate: who it is from, then how much of the limit is used, then its
@@ -69,12 +61,24 @@ pub struct Mandate {
     window: [u8; 8],
 }
 
-account!(Mandate);
-
 impl Mandate {
-    field!(window, set_window, u64);
-    field!(consumed, set_consumed, u64);
-    field!(index, set_index, u64);
+    pub fn index(&self) -> u64 {
+        u64::from_le_bytes(self.index)
+    }
+    pub fn set_index(&mut self, v: u64) {
+        self.index = v.to_le_bytes();
+    }
+    pub fn consumed(&self) -> u64 {
+        u64::from_le_bytes(self.consumed)
+    }
+    pub fn window(&self) -> u64 {
+        u64::from_le_bytes(self.window)
+    }
+    /// Record `consumed` as what the limit has used in `window`.
+    pub fn record(&mut self, window: u64, consumed: u64) {
+        self.window = window.to_le_bytes();
+        self.consumed = consumed.to_le_bytes();
+    }
 
     /// What the limit has used in `window`: a new window starts with nothing used.
     pub fn spent(&self, window: u64) -> u64 {

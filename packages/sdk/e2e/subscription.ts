@@ -12,7 +12,6 @@ import {
     SOLANA_PULL_ERROR__INVALID_DESTINATION,
     SOLANA_PULL_ERROR__INVALID_SPENDER,
     SOLANA_PULL_ERROR__LIMIT_EXCEEDED,
-    SOLANA_PULL_ERROR__NOT_DELEGATE,
 } from '../src/index.ts';
 
 export async function subscription() {
@@ -55,7 +54,8 @@ export async function subscription() {
     const approve = enableInstruction({ account, owner: reader });
     await send(reader, [{ ...approve, accounts: approve.accounts!.map((a, i) => (i === 1 ? { ...a, address: stranger.address } : a)) }]);
     check((await fetchMandateStatus(rpc, mandate)).state === 'notDelegate', 'status: notDelegate after another Approve');
-    await refused(charge(1n), SOLANA_PULL_ERROR__NOT_DELEGATE, 'a charge then');
+    // SPL Token's OwnerMismatch: the engine is no longer the delegate
+    check(((await charge(1n)) as { code?: number }).code === 4, 'a charge then fails in the token program');
     await send(reader, [enableInstruction({ account, owner: reader })]);
     check((await fetchMandateStatus(rpc, mandate)).state === 'active', 'one Approve restores it: nothing is created or signed anew');
 

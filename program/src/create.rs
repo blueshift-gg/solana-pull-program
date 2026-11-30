@@ -1,7 +1,6 @@
 use crate::events::emit;
 use crate::helpers::create_pda;
-use crate::state::{profile, Mandate};
-use pinocchio::log::sol_log;
+use crate::state::{overlay, profile, Mandate};
 use pinocchio::{account_info::AccountInfo, program_error::ProgramError, ProgramResult};
 use pull_core::{constants::*, errors::PullError, terms::Terms};
 
@@ -59,8 +58,6 @@ impl<'a> TryFrom<(&'a [u8], &'a [AccountInfo])> for Create<'a> {
     type Error = ProgramError;
 
     fn try_from((data, accounts): (&'a [u8], &'a [AccountInfo])) -> Result<Self, Self::Error> {
-        sol_log("Create");
-
         let [authority, payer, profile, mandate, _system_program, engine, program] = accounts
         else {
             return Err(ProgramError::NotEnoughAccountKeys);
@@ -122,7 +119,7 @@ impl<'a> Create<'a> {
         let data = unsafe { self.mandate.borrow_mut_data_unchecked() };
         data[MANDATE_LEN..len].copy_from_slice(self.bytes);
         // SAFETY: `data` holds at least the header; all fields have alignment 1.
-        let mandate = unsafe { Mandate::from_bytes_unchecked_mut(data) };
+        let mandate = unsafe { overlay::<Mandate>(data) };
         mandate.tag = MANDATE_TAG;
         mandate.authority = *authority;
         mandate.payer = *self.payer.key();

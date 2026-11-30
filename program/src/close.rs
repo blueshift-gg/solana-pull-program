@@ -1,7 +1,6 @@
 use crate::events::emit;
 use crate::helpers::close;
 use crate::state::{mandate, profile};
-use pinocchio::log::sol_log;
 use pinocchio::sysvars::{clock::Clock, Sysvar};
 use pinocchio::{account_info::AccountInfo, program_error::ProgramError, ProgramResult};
 use pull_core::errors::PullError;
@@ -48,8 +47,6 @@ impl<'a> TryFrom<&'a [AccountInfo]> for Close<'a> {
     type Error = ProgramError;
 
     fn try_from(accounts: &'a [AccountInfo]) -> Result<Self, Self::Error> {
-        sol_log("Close");
-
         let [closer, mandate, payer, profile, engine, program] = accounts else {
             return Err(ProgramError::NotEnoughAccountKeys);
         };

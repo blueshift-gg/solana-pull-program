@@ -1563,44 +1563,26 @@
       },
       {
         "kind": "errorNode",
-        "name": "notDelegate",
-        "code": 20,
-        "message": "The engine is not the delegate of the account pulled from: it was never enabled, another `Approve` replaced it, or its approval ran out"
-      },
-      {
-        "kind": "errorNode",
-        "name": "allowanceExceeded",
-        "code": 21,
-        "message": "The pull exceeds what is left of the account's approval"
-      },
-      {
-        "kind": "errorNode",
-        "name": "insufficientFunds",
-        "code": 22,
-        "message": "The account pulled from holds less than the pull"
-      },
-      {
-        "kind": "errorNode",
         "name": "invalidProfile",
-        "code": 23,
+        "code": 20,
         "message": "The account is not the authority's profile, or the authority has none"
       },
       {
         "kind": "errorNode",
         "name": "stale",
-        "code": 24,
+        "code": 21,
         "message": "The authority invalidated this mandate, or invalidated since it signed this `Create`"
       },
       {
         "kind": "errorNode",
         "name": "invalidDestination",
-        "code": 25,
+        "code": 22,
         "message": "The tokens would not go to the account the terms name"
       },
       {
         "kind": "errorNode",
         "name": "zeroAmount",
-        "code": 26,
+        "code": 23,
         "message": "A pull must take something"
       }
     ],
