@@ -617,11 +617,21 @@ fn substituted_accounts_are_refused() {
     ));
 }
 
-/// A pull the token program would refuse says why in this program's own
-/// codes, so a merchant knows whether to ask the owner to enable again or to
-/// top up.
+/// Whether `result` failed in the token program with this `TokenError` code.
+fn refused_by_token(result: litesvm::types::TransactionResult, code: u32) -> bool {
+    let wanted = format!("Program {TOKEN} failed: custom program error: {code:#x}");
+    result.is_err_and(|e| e.meta.logs.contains(&wanted))
+}
+
+/// SPL Token's `OwnerMismatch` and `InsufficientFunds` (spl-token error.rs).
+const OWNER_MISMATCH: u32 = 4;
+const INSUFFICIENT_FUNDS: u32 = 1;
+
+/// A pull without an approval or a balance behind it fails in the token
+/// program, with its own codes. `fetchMandateStatus` tells a merchant which
+/// before it tries.
 #[test]
-fn a_refused_pull_names_its_cause() {
+fn a_pull_the_token_program_refuses_fails() {
     let mut f = Fixture::new();
     let user = f.fresh_wallet(100 * USDC, 0);
     let merchant = f.wallet(0, 0);
@@ -642,20 +652,17 @@ fn a_refused_pull_names_its_cause() {
     // Nothing at all
     assert!(refused(pull(&mut f, 0), PullError::ZeroAmount));
     // Never enabled
-    assert!(refused(pull(&mut f, USDC), PullError::NotDelegate));
+    assert!(refused_by_token(pull(&mut f, USDC), OWNER_MISMATCH));
     // Enabled for 5 USDC: more is refused, and all of it uses the approval up
     f.enable(&user, &user.usdc, 5 * USDC);
-    assert!(refused(
-        pull(&mut f, 6 * USDC),
-        PullError::AllowanceExceeded
-    ));
+    assert!(refused_by_token(pull(&mut f, 6 * USDC), INSUFFICIENT_FUNDS));
     pull(&mut f, 5 * USDC).unwrap();
-    assert!(refused(pull(&mut f, USDC), PullError::NotDelegate));
+    assert!(refused_by_token(pull(&mut f, USDC), OWNER_MISMATCH));
     // Enabled again, without a cap: the balance is what is left to run out
     f.enable(&user, &user.usdc, u64::MAX);
-    assert!(refused(
+    assert!(refused_by_token(
         pull(&mut f, 96 * USDC),
-        PullError::InsufficientFunds
+        INSUFFICIENT_FUNDS
     ));
     pull(&mut f, 95 * USDC).unwrap();
 }

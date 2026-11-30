@@ -3,7 +3,7 @@
 //! checked borrow, so callers must not alias a view.
 
 use pinocchio::{account_info::AccountInfo, program_error::ProgramError};
-pub use pull_core::state::{Mandate, Profile};
+pub use pull_core::state::{overlay, Mandate, Profile};
 use pull_core::{constants::*, errors::PullError};
 
 /// The account's bytes, after checking its owner, length and tag.
@@ -28,7 +28,7 @@ fn bytes(account: &AccountInfo, len: usize, tag: u8) -> Result<&mut [u8], Progra
 pub fn mandate(account: &AccountInfo) -> Result<(&mut Mandate, &[u8]), ProgramError> {
     let (header, terms) = bytes(account, MANDATE_LEN, MANDATE_TAG)?.split_at_mut(MANDATE_LEN);
     // SAFETY: `header` holds exactly the layout; all fields have alignment 1.
-    Ok((unsafe { Mandate::from_bytes_unchecked_mut(header) }, terms))
+    Ok((unsafe { overlay::<Mandate>(header) }, terms))
 }
 
 /// The profile of `authority`. Only `Open` creates one, at its PDA, and it
@@ -40,7 +40,7 @@ pub fn profile<'a>(
 ) -> Result<&'a mut Profile, ProgramError> {
     let data = bytes(account, PROFILE_LEN, PROFILE_TAG).map_err(|_| PullError::InvalidProfile)?;
     // SAFETY: length checked by `bytes`; all fields have alignment 1.
-    let profile = unsafe { Profile::from_bytes_unchecked_mut(data) };
+    let profile = unsafe { overlay::<Profile>(data) };
     if profile.authority.ne(authority) {
         return Err(PullError::InvalidProfile.into());
     }

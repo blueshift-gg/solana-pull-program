@@ -47,14 +47,6 @@ pub enum PullError {
     /// Only the engine PDA may invoke the event instruction
     InvalidEventAuthority,
 
-    /// The engine is not the delegate of the account pulled from: it was never
-    /// enabled, another `Approve` replaced it, or its approval ran out
-    NotDelegate,
-    /// The pull exceeds what is left of the account's approval
-    AllowanceExceeded,
-    /// The account pulled from holds less than the pull
-    InsufficientFunds,
-
     /// The account is not the authority's profile, or the authority has none
     InvalidProfile,
     /// The authority invalidated this mandate, or invalidated since it signed this `Create`

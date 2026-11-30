@@ -28,7 +28,7 @@ Undo      Close one mandate · Invalidate all of them
 | Mandate to a named destination | Crossed cheque |
 | What must come back | Delivery versus payment |
 | The reference on a pull | Payment reference |
-| A named refusal (`InsufficientFunds`, `NotDelegate`) | Return reason code |
+| A named refusal (`LimitExceeded`, `Expired`) | Return reason code |
 | `Close`, `Invalidate` | Stop one mandate; cancel every mandate |
 
 One thing banking has and this does not: there are no refunds or disputes. A pull that
@@ -166,9 +166,9 @@ limit, and never receives less than the terms say. What counts toward `in.min` i
 arrives, so the spender says how much it sends (`pay`) and adds the fee itself. A mint with a transfer hook does not:
 the program passes the hook no accounts, so the transfer fails.
 
-A pull must take something (`ZeroAmount`). One that cannot move the tokens says why:
-`NotDelegate`, `AllowanceExceeded` or `InsufficientFunds`. `fetchMandateStatus` answers the same before anyone tries: whether
-a mandate is active, and how much one pull can take now. `fetchMandates` lists the
+A pull must take something (`ZeroAmount`). One without an approval or a balance behind
+it fails in the token program, with its own codes. `fetchMandateStatus` says which before
+anyone tries: whether a mandate is active, and how much one pull can take now. `fetchMandates` lists the
 mandates an owner created or a spender may use.
 
 `Pull` takes an optional 32-byte reference, the spender's own id for an invoice or an
@@ -176,23 +176,23 @@ order. The program does not store it; the event carries it.
 
 ## Cost
 
-LiteSVM, the instruction alone, one run each:
+LiteSVM, the instruction alone, the median of 30 runs:
 
 | | CU |
 |---|---|
 | `Open` | 5.0k |
-| `Create` | 5.2k |
-| `Pull` | 4.0k |
+| `Create` | 5.4k |
+| `Pull` | 3.9k |
 | `Pull` that also delivers to the owner | 5.5k |
 | `Close` | 2.0k |
 | `Invalidate` | 1.7k |
 
-Enabling, opening and creating the first mandate in one transaction measured 12.2k to
-13.8k on a mainnet fork, with the two bump searches.
+Enabling, opening and creating the first mandate in one transaction measured 10.4k on a
+mainnet fork in the last run; the two bump searches move it by a few thousand.
 
 `Open` and `Create` pay a PDA bump search, which varies with the address: `Create`
-measured from 5.2k to 13k. The search is what makes each address canonical, so a wallet
-that lists an owner's mandates by number finds every one. The program is 39 KB.
+measured from 5.4k to 19k. The search is what makes each address canonical, so a wallet
+that lists an owner's mandates by number finds every one. The program is 38 KB.
 
 ## Build
 

@@ -1,6 +1,6 @@
 use crate::events::emit;
 use crate::helpers::create_pda;
-use crate::state::Profile;
+use crate::state::{overlay, Profile};
 use pinocchio::log::sol_log;
 use pinocchio::{account_info::AccountInfo, program_error::ProgramError, ProgramResult};
 use pull_core::{constants::*, errors::PullError};
@@ -79,8 +79,7 @@ impl<'a> Open<'a> {
         let seeds: [&[u8]; 2] = [PROFILE_SEED, authority];
         create_pda(self.payer, self.profile, PROFILE_LEN, &seeds)?;
         // SAFETY: the account was just created with `PROFILE_LEN` zeroed bytes.
-        let profile =
-            unsafe { Profile::from_bytes_unchecked_mut(self.profile.borrow_mut_data_unchecked()) };
+        let profile = unsafe { overlay::<Profile>(self.profile.borrow_mut_data_unchecked()) };
         profile.tag = PROFILE_TAG;
         profile.authority = *authority;
         emit(self.engine, self.program, Self::DISCRIMINATOR, &[authority])
