@@ -134,7 +134,7 @@ const instructions = [
         acc('mandate', 'w'),
         fixed('systemProgram', SYSTEM),
         ...tail,
-    ], [arg('terms', link('terms'))]),
+    ], [arg('stale', u64, ["The profile's `stale` when the authority signs: an `Invalidate` since voids the `Create`."], hidden), arg('terms', link('terms'))]),
     instruction('pull', ['Take tokens under a mandate, and deliver what the authority must receive.'], ['Collect under a mandate', 'Collect ${data.amount} from ${accounts.from} to ${accounts.to}, under mandate ${accounts.mandate}'], [acc('spender', 's'), acc('mandate', 'w'), acc('profile'), ...legs], [
         arg('amount', u64),
         arg('pay', u64, ['What the spender sends to `in.to`: at least `in.min`, more if the mint takes a transfer fee. 0 when the terms have no `in`.']),

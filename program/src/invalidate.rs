@@ -9,8 +9,8 @@ use pull_core::errors::PullError;
 /// End every mandate the authority created so far at once. What it ends can
 /// then be closed by anyone, and its rent goes back to whoever paid it.
 ///
-/// > Mark every number handed out so far as stale, and one more, so a
-/// > `Create` signed earlier and held back cannot land after
+/// > Mark every number handed out so far as stale, and one more, so `stale`
+/// > always rises and a `Create` signed earlier and held back cannot land after
 ///
 /// Accounts:
 ///
@@ -68,9 +68,10 @@ impl<'a> Invalidate<'a> {
         let authority = self.authority.key();
 
         let profile = profile(self.profile, authority)?;
-        // One number is used up and never given to a mandate. A `Create`
-        // signed before this and held back names the address of that
-        // number, so it can no longer land
+        // One number is used up and never given to a mandate, so `stale`
+        // rises every time, even with no mandate created since the last one.
+        // A `Create` signed before this names the old `stale`, so it can no
+        // longer land
         let stale = profile
             .mandates()
             .checked_add(1)

@@ -11,6 +11,7 @@ use pull_core::{constants::*, errors::PullError, terms::Terms};
 /// Its authority is the signer, and only a transaction it signs creates one,
 /// so closing it is final.
 ///
+/// > Check the authority has not invalidated since it signed
 /// > Take the next number from the authority's profile
 /// > Create the Mandate PDA for that number
 /// > Copy the terms after its header
@@ -26,7 +27,8 @@ use pull_core::{constants::*, errors::PullError, terms::Terms};
 /// 7. program:         [executable]    this program, for the event CPI
 ///
 /// Parameters:
-/// 1. terms: [u8],     // TERMS_LEN bytes, or TERMS_LEN + IN_LEN with `in`
+/// 1. stale: u64,      // the profile's `stale` when the authority signed
+/// 2. terms: [u8],     // TERMS_LEN bytes, or TERMS_LEN + IN_LEN with `in`
 ///
 /// Account Checks:
 /// - Authority: signer
@@ -49,13 +51,14 @@ pub struct Create<'a> {
     pub mandate: &'a AccountInfo,
     pub engine: &'a AccountInfo,
     pub program: &'a AccountInfo,
+    pub stale: u64,
     pub bytes: &'a [u8],
 }
 
 impl<'a> TryFrom<(&'a [u8], &'a [AccountInfo])> for Create<'a> {
     type Error = ProgramError;
 
-    fn try_from((bytes, accounts): (&'a [u8], &'a [AccountInfo])) -> Result<Self, Self::Error> {
+    fn try_from((data, accounts): (&'a [u8], &'a [AccountInfo])) -> Result<Self, Self::Error> {
         sol_log("Create");
 
         let [authority, payer, profile, mandate, _system_program, engine, program] = accounts
@@ -64,6 +67,9 @@ impl<'a> TryFrom<(&'a [u8], &'a [AccountInfo])> for Create<'a> {
         };
 
         // Instruction Checks
+        let Some((stale, bytes)) = data.split_first_chunk::<8>() else {
+            return Err(ProgramError::InvalidInstructionData);
+        };
         Terms::decode(bytes)?;
 
         // Account Checks
@@ -81,6 +87,7 @@ impl<'a> TryFrom<(&'a [u8], &'a [AccountInfo])> for Create<'a> {
             mandate,
             engine,
             program,
+            stale: u64::from_le_bytes(*stale),
             bytes,
         })
     }
@@ -92,8 +99,14 @@ impl<'a> Create<'a> {
     pub fn process(&mut self) -> ProgramResult {
         let authority = self.authority.key();
 
-        // The mandate takes the next number, and must be the PDA for it
+        // Signed before an `Invalidate`, whatever number it names, it is void:
+        // `Invalidate` always raises `stale`
         let profile = profile(self.profile, authority)?;
+        if profile.stale() != self.stale {
+            return Err(PullError::Stale.into());
+        }
+
+        // The mandate takes the next number, and must be the PDA for it
         let index = profile
             .mandates()
             .checked_add(1)

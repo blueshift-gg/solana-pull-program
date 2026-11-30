@@ -10,6 +10,8 @@ import {
   combineCodec,
   getStructDecoder,
   getStructEncoder,
+  getU64Decoder,
+  getU64Encoder,
   getU8Decoder,
   getU8Encoder,
   SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
@@ -98,14 +100,24 @@ export type CreateInstruction<
     ]
   >;
 
-export type CreateInstructionData = { discriminator: number; terms: Terms };
+export type CreateInstructionData = {
+  discriminator: number;
+  /** The profile's `stale` when the authority signs: an `Invalidate` since voids the `Create`. */
+  stale: bigint;
+  terms: Terms;
+};
 
-export type CreateInstructionDataArgs = { terms: TermsArgs };
+export type CreateInstructionDataArgs = {
+  /** The profile's `stale` when the authority signs: an `Invalidate` since voids the `Create`. */
+  stale: number | bigint;
+  terms: TermsArgs;
+};
 
 export function getCreateInstructionDataEncoder(): Encoder<CreateInstructionDataArgs> {
   return transformEncoder(
     getStructEncoder([
       ["discriminator", getU8Encoder()],
+      ["stale", getU64Encoder()],
       ["terms", getTermsEncoder()],
     ]),
     (value) => ({ ...value, discriminator: CREATE_DISCRIMINATOR }),
@@ -115,6 +127,7 @@ export function getCreateInstructionDataEncoder(): Encoder<CreateInstructionData
 export function getCreateInstructionDataDecoder(): Decoder<CreateInstructionData> {
   return getStructDecoder([
     ["discriminator", getU8Decoder()],
+    ["stale", getU64Decoder()],
     ["terms", getTermsDecoder()],
   ]);
 }
@@ -147,6 +160,7 @@ export type CreateAsyncInput<
   systemProgram?: TAccountSystemProgram;
   engine?: TAccountEngine;
   program?: TAccountProgram;
+  stale: CreateInstructionDataArgs["stale"];
   terms: CreateInstructionDataArgs["terms"];
 };
 
@@ -337,6 +351,7 @@ export type CreateInput<
   systemProgram?: TAccountSystemProgram;
   engine?: TAccountEngine;
   program?: TAccountProgram;
+  stale: CreateInstructionDataArgs["stale"];
   terms: CreateInstructionDataArgs["terms"];
 };
 

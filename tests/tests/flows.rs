@@ -147,15 +147,24 @@ fn the_owner_ends_every_mandate_at_once_and_they_close() {
         f.send(&[forged], &[&stranger]),
         PullError::InvalidProfile
     ));
-    // A fourth `Create`, signed now and held back, as a durable-nonce transaction can be
-    let held = create(&owner, &payer, 4, &bytes);
+    // `Create`s signed now and held back, as a durable-nonce transaction can
+    // be: for the next number, and for numbers further ahead
+    let held: Vec<_> = (4..=6)
+        .rev()
+        .map(|i| create(&owner, &payer, i, &bytes))
+        .collect();
     f.send(&[invalidate(&owner)], &[&user.key]).unwrap();
-    // Ending them uses up number 4 too, so what was held can never land
     assert_eq!(f.profile(&owner), (4, 4));
-    assert!(refused(
-        f.send(&[held], &[&sponsor, &user.key]),
-        PullError::InvalidSeeds
-    ));
+    // None of them lands, whatever number it names: each was signed before the
+    // `Invalidate`. Before #3 was fixed, the one for 6 landed after these two
+    f.send(&[invalidate(&owner)], &[&user.key]).unwrap();
+    assert_eq!(f.profile(&owner), (5, 5));
+    for held in held {
+        assert!(refused(
+            f.send(&[held], &[&sponsor, &user.key]),
+            PullError::Stale
+        ));
+    }
     for index in 1..=3 {
         assert!(refused(pull(&mut f, index), PullError::Stale));
     }
@@ -170,10 +179,10 @@ fn the_owner_ends_every_mandate_at_once_and_they_close() {
     }
     assert!(f.svm.get_balance(&payer).unwrap() > funded);
 
-    // The next mandate takes the next number, and works
-    let create = create(&owner, &payer, 5, &bytes);
+    // The next mandate, signed after, takes the next number, and works
+    let create = create_under(&owner, &payer, 6, 5, &bytes);
     f.send(&[create], &[&sponsor, &user.key]).unwrap();
-    pull(&mut f, 5).unwrap();
+    pull(&mut f, 6).unwrap();
     assert_eq!(f.balance(&merchant.usdc), 2 * USDC);
 }
 

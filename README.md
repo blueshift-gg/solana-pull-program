@@ -94,9 +94,10 @@ The owner's mandates are numbered 1, 2, 3 as they are created, and `mandates` is
 last number used. Every mandate numbered `stale` or less is invalid.
 
 `Invalidate` ends every mandate so far in one transaction. It uses up one more number
-and sets `stale` to it. Mandates created afterwards work as usual. A `Create` that was
-signed earlier and held back names the address of the number that was used up, so it
-can no longer land.
+and sets `stale` to it, so `stale` rises every time. Mandates created afterwards work as
+usual. Each `Create` carries the `stale` it was signed under and lands only while that is
+still current, so a `Create` signed earlier and held back can no longer land, whatever
+number it names.
 
 ## Mandates
 

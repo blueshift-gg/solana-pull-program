@@ -259,9 +259,20 @@ pub fn mandate_pda(authority: &Address, index: u64) -> Address {
     pda(&[MANDATE_SEED, authority.as_ref(), &index.to_le_bytes()])
 }
 
-/// Put a mandate on chain as the authority's `index`-th: the authority signs,
-/// `payer` funds the rent.
+/// Put a mandate on chain as the authority's `index`-th, for an authority
+/// that has never invalidated: the authority signs, `payer` funds the rent.
 pub fn create(authority: &Address, payer: &Address, index: u64, bytes: &[u8]) -> Instruction {
+    create_under(authority, payer, index, 0, bytes)
+}
+
+/// The same, signed while the authority's profile had this `stale`.
+pub fn create_under(
+    authority: &Address,
+    payer: &Address,
+    index: u64,
+    stale: u64,
+    bytes: &[u8],
+) -> Instruction {
     Instruction {
         program_id: PROGRAM,
         accounts: vec![
@@ -273,7 +284,7 @@ pub fn create(authority: &Address, payer: &Address, index: u64, bytes: &[u8]) ->
             AccountMeta::new_readonly(ENGINE_KEY, false),
             AccountMeta::new_readonly(PROGRAM, false),
         ],
-        data: [&[0][..], bytes].concat(),
+        data: [&[0][..], &stale.to_le_bytes(), bytes].concat(),
     }
 }
 
