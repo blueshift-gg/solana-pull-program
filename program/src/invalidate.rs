@@ -1,5 +1,6 @@
 use crate::events::emit;
 use crate::state::profile;
+use pinocchio::log::sol_log;
 use pinocchio::{account_info::AccountInfo, program_error::ProgramError, ProgramResult};
 use pull_core::errors::PullError;
 
@@ -38,6 +39,8 @@ impl<'a> TryFrom<&'a [AccountInfo]> for Invalidate<'a> {
     type Error = ProgramError;
 
     fn try_from(accounts: &'a [AccountInfo]) -> Result<Self, Self::Error> {
+        sol_log("Invalidate");
+
         let [authority, profile, engine, program] = accounts else {
             return Err(ProgramError::NotEnoughAccountKeys);
         };

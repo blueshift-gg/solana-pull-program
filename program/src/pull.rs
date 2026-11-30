@@ -1,6 +1,7 @@
 use crate::events::emit;
 use crate::helpers::{balance, transfer};
 use crate::state::{mandate, profile};
+use pinocchio::log::sol_log;
 use pinocchio::sysvars::{clock::Clock, Sysvar};
 use pinocchio::{
     account_info::AccountInfo, program_error::ProgramError, pubkey::Pubkey, ProgramResult,
@@ -81,6 +82,8 @@ impl<'a> TryFrom<(&'a [u8], &'a [AccountInfo])> for Pull<'a> {
     type Error = ProgramError;
 
     fn try_from((data, accounts): (&'a [u8], &'a [AccountInfo])) -> Result<Self, Self::Error> {
+        sol_log("Pull");
+
         let [spender, mandate, profile, from, mint, to, engine, program, _token_program, payment @ ..] =
             accounts
         else {

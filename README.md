@@ -181,17 +181,17 @@ LiteSVM, the instruction alone, the median of 30 runs:
 | | CU |
 |---|---|
 | `Open` | 5.0k |
-| `Create` | 5.2k |
-| `Pull` | 3.8k |
-| `Pull` that also delivers to the owner | 5.4k |
-| `Close` | 1.9k |
-| `Invalidate` | 1.6k |
+| `Create` | 5.4k |
+| `Pull` | 3.9k |
+| `Pull` that also delivers to the owner | 5.5k |
+| `Close` | 2.0k |
+| `Invalidate` | 1.7k |
 
 Enabling, opening and creating the first mandate in one transaction measured 10.4k on a
 mainnet fork in the last run; the two bump searches move it by a few thousand.
 
 `Open` and `Create` pay a PDA bump search, which varies with the address: `Create`
-measured from 5.2k to 12.7k. The search is what makes each address canonical, so a wallet
+measured from 5.4k to 19k. The search is what makes each address canonical, so a wallet
 that lists an owner's mandates by number finds every one. The program is 38 KB.
 
 ## Build

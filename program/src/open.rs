@@ -1,6 +1,7 @@
 use crate::events::emit;
 use crate::helpers::create_pda;
 use crate::state::{overlay, Profile};
+use pinocchio::log::sol_log;
 use pinocchio::{account_info::AccountInfo, program_error::ProgramError, ProgramResult};
 use pull_core::{constants::*, errors::PullError};
 
@@ -42,6 +43,8 @@ impl<'a> TryFrom<&'a [AccountInfo]> for Open<'a> {
     type Error = ProgramError;
 
     fn try_from(accounts: &'a [AccountInfo]) -> Result<Self, Self::Error> {
+        sol_log("Open");
+
         let [authority, payer, profile, _system_program, engine, program] = accounts else {
             return Err(ProgramError::NotEnoughAccountKeys);
         };
