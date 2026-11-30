@@ -128,7 +128,7 @@ export async function onboardInstructions(rpc: Client, p: { authority: Transacti
     const instructions: Instruction[] = [
         ...(seat(from.data).enabled ? [] : [enableInstruction({ account: p.terms.out.from, owner: p.authority, tokenProgram: from.owner })]),
         ...(profile.exists ? [] : [await getOpenInstructionAsync({ authority: p.authority, payer: p.payer })]),
-        await getCreateInstructionAsync({ authority: p.authority, payer: p.payer, mandate, terms: p.terms }),
+        await getCreateInstructionAsync({ authority: p.authority, payer: p.payer, mandate, stale: profile.exists ? profile.data.stale : 0n, terms: p.terms }),
     ];
     return { index, instructions, mandate };
 }

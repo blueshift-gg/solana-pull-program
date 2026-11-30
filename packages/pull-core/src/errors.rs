@@ -57,7 +57,7 @@ pub enum PullError {
 
     /// The account is not the authority's profile, or the authority has none
     InvalidProfile,
-    /// The authority invalidated this mandate
+    /// The authority invalidated this mandate, or invalidated since it signed this `Create`
     Stale,
     /// The tokens would not go to the account the terms name
     InvalidDestination,

@@ -99,7 +99,7 @@ if (process.env["NODE_ENV"] !== "production") {
     [SOLANA_PULL_ERROR__NOT_SIGNER]: `Account expected to be a signer`,
     [SOLANA_PULL_ERROR__NOT_YET_VALID]: `The terms' window has not opened`,
     [SOLANA_PULL_ERROR__OVERFLOW]: `An amount overflowed`,
-    [SOLANA_PULL_ERROR__STALE]: `The authority invalidated this mandate`,
+    [SOLANA_PULL_ERROR__STALE]: `The authority invalidated this mandate, or invalidated since it signed this \`Create\``,
     [SOLANA_PULL_ERROR__ZERO_AMOUNT]: `A pull must take something`,
   };
 }

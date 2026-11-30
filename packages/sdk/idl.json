@@ -302,6 +302,22 @@
           },
           {
             "kind": "instructionArgumentNode",
+            "name": "stale",
+            "docs": [
+              "The profile's `stale` when the authority signs: an `Invalidate` since voids the `Create`."
+            ],
+            "type": {
+              "kind": "numberTypeNode",
+              "format": "u64",
+              "endian": "le"
+            },
+            "display": {
+              "kind": "structFieldDisplayNode",
+              "skip": "always"
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
             "name": "terms",
             "type": {
               "kind": "definedTypeLinkNode",
@@ -1573,7 +1589,7 @@
         "kind": "errorNode",
         "name": "stale",
         "code": 24,
-        "message": "The authority invalidated this mandate"
+        "message": "The authority invalidated this mandate, or invalidated since it signed this `Create`"
       },
       {
         "kind": "errorNode",
